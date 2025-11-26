@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>Premium Plans</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --primary: #22c55e;
+      --gold: #facc15;
+      --glass-bg: rgba(17, 25, 40, 0.75);
+      --text-main: #ffffff;
+      --text-muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; margin:0; padding:0; font-family: 'Poppins', sans-serif; -webkit-tap-highlight-color: transparent; }
+    
+    body { 
+      background: #000; min-height:100vh; display:flex; justify-content:center; 
+      align-items:flex-start; padding:20px 15px; color: var(--text-main);
+    }
+
+    canvas#retroNeonBg { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; }
+
+    .container { 
+      width:100%; max-width:1000px; display:flex; flex-direction:column; align-items:center;
+      animation: fadeIn 0.8s ease;
+    }
+    @keyframes fadeIn { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+
+    .header-box { text-align: center; margin-bottom: 30px; }
+    .title { font-size: 28px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px; text-shadow: 0 0 10px rgba(255,255,255,0.3); }
+    .subtitle { font-size: 14px; color: var(--text-muted); }
+
+    .plans-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px; width: 100%;
+    }
+
+    .plan-card {
+      background: var(--glass-bg); backdrop-filter: blur(16px);
+      border: 1px solid rgba(255,255,255,0.1); border-radius: 24px;
+      padding: 30px 20px; display: flex; flex-direction: column; align-items: center;
+      position: relative; transition: 0.3s; overflow: hidden;
+    }
+    .plan-card:hover { transform: translateY(-10px); box-shadow: 0 20px 40px -10px rgba(0,0,0,0.5); }
+
+    /* Card Borders */
+    .plan-card.plan-1 { border-top: 4px solid var(--text-muted); }
+    .plan-card.plan-2 { border-top: 4px solid var(--primary); box-shadow: 0 0 20px rgba(34, 197, 94, 0.15); }
+    .plan-card.plan-3 { border-top: 4px solid var(--gold); }
+
+    /* Badge (Best Value / Popular) */
+    .badge {
+      position: absolute; top: 15px; right: 15px;
+      background: linear-gradient(135deg, #22c55e, #15803d);
+      color: #fff; font-size: 10px; font-weight: 800;
+      padding: 4px 10px; border-radius: 20px;
+      text-transform: uppercase; letter-spacing: 0.5px;
+      box-shadow: 0 5px 15px rgba(34, 197, 94, 0.4);
+    }
+
+    /* Price Section Styling */
+    .plan-name { font-size: 18px; font-weight: 600; color: var(--text-muted); margin-bottom: 5px; text-transform: uppercase; }
+    
+    .price-container { display: flex; flex-direction: column; align-items: center; margin-bottom: 5px; }
+    
+    .old-price-row { display: flex; align-items: center; gap: 8px; font-size: 14px; margin-bottom: -5px; }
+    .old-price { text-decoration: line-through; color: #ef4444; opacity: 0.8; }
+    .discount-tag { 
+      background: rgba(34, 197, 94, 0.2); color: #22c55e; 
+      font-size: 10px; font-weight: 800; padding: 2px 6px; 
+      border-radius: 4px; border: 1px solid rgba(34, 197, 94, 0.3);
+    }
+
+    .plan-price { font-size: 36px; font-weight: 800; color: #fff; }
+    .plan-duration { font-size: 13px; color: rgba(255,255,255,0.6); margin-bottom: 25px; background: rgba(255,255,255,0.1); padding: 4px 12px; border-radius: 20px; }
+
+    .features-list { list-style: none; margin-bottom: 30px; width: 100%; padding: 0 10px; }
+    .features-list li { 
+      font-size: 14px; color: #e2e8f0; margin-bottom: 12px; 
+      display: flex; align-items: flex-start; gap: 8px;
+      text-align: left; line-height: 1.4;
+    }
+    .features-list li span { color: var(--primary); font-size: 16px; margin-top: 1px; flex-shrink: 0; }
+
+    .buy-btn {
+      width: 100%; border: none; border-radius: 14px; padding: 14px;
+      font-size: 14px; font-weight: 700; cursor: pointer;
+      text-transform: uppercase; letter-spacing: 1px;
+      transition: 0.3s; color: #fff; text-decoration: none; display: block; text-align: center;
+      margin-top: auto;
+    }
+
+    .btn-1 { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); }
+    .btn-1:hover { background: #fff; color: #000; }
+    .btn-2 { background: linear-gradient(135deg, #22c55e, #16a34a); box-shadow: 0 10px 20px rgba(34, 197, 94, 0.3); }
+    .btn-2:hover { transform: scale(1.05); }
+    .btn-3 { background: linear-gradient(135deg, #eab308, #ca8a04); color: #000; box-shadow: 0 10px 20px rgba(234, 179, 8, 0.3); }
+    .btn-3:hover { transform: scale(1.05); }
+
+    @media (max-width: 600px) { .plans-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <canvas id="retroNeonBg"></canvas>
+
+  <div class="container">
+    <div class="header-box">
+      <div class="title">Choose Your Access</div>
+      <div class="subtitle">Unlock premium predictions with high accuracy keys</div>
+    </div>
+
+    <div class="plans-grid" id="plansContainer">
+      <div style="color:#888; text-align:center; grid-column: 1/-1; padding: 20px;">
+        <span style="font-size:20px;">⚡</span> Loading Plans...
+      </div>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyC1yO-a5KWURQebXiA2l7AzW3q9OJWtNGc",
+      authDomain: "dddd-25fc8.firebaseapp.com",
+      databaseURL: "https://dddd-25fc8-default-rtdb.firebaseio.com",
+      projectId: "dddd-25fc8",
+      storageBucket: "dddd-25fc8.firebasestorage.app",
+      messagingSenderId: "37583191429",
+      appId: "1:37583191429:web:9d47bc853b7e505866d8ec",
+      measurementId: "G-X6BF56G8H5"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+    const plansRef = db.ref("settings/plans");
+    const container = document.getElementById("plansContainer");
+
+    const defaultPlans = [
+      { id: 1, name: "TRIAL", price: "₹99", oldPrice: "₹199", duration: "1 Day Access", link: "#", features: "Basic Support, 24h Validity" },
+      { id: 2, name: "PRO", price: "₹499", oldPrice: "₹999", duration: "7 Days Access", link: "#", features: "High Accuracy, 24/7 Support" },
+      { id: 3, name: "VIP", price: "₹999", oldPrice: "₹1999", duration: "30 Days Access", link: "#", features: "VIP Server, 99% Win Rate" }
+    ];
+
+    plansRef.on("value", (snapshot) => {
+      const data = snapshot.val();
+      const plans = data ? Object.values(data) : defaultPlans;
+      renderPlans(plans);
+    });
+
+    // Helper to calculate discount %
+    function getDiscount(current, old) {
+      if(!current || !old) return 0;
+      // Extract numbers from price string (e.g. "₹999" -> 999)
+      const currNum = parseFloat(current.replace(/[^0-9.]/g, ''));
+      const oldNum = parseFloat(old.replace(/[^0-9.]/g, ''));
+      if(isNaN(currNum) || isNaN(oldNum) || oldNum <= currNum) return 0;
+      return Math.round(((oldNum - currNum) / oldNum) * 100);
+    }
+
+    function renderPlans(plans) {
+      container.innerHTML = plans.map((plan, index) => {
+        let cardClass = "plan-1"; let btnClass = "btn-1"; let badgeHtml = "";
+
+        if (index === 1) { 
+          cardClass = "plan-2"; btnClass = "btn-2"; badgeHtml = `<div class="badge">Most Popular</div>`;
+        } else if (index === 2) { 
+          cardClass = "plan-3"; btnClass = "btn-3"; badgeHtml = `<div class="badge" style="background:#eab308; color:#000;">BEST VALUE</div>`;
+        }
+
+        // PRICE LOGIC WITH DISCOUNT
+        const discountPercent = getDiscount(plan.price, plan.oldPrice);
+        let priceSectionHtml = `<div class="plan-price">${plan.price}</div>`;
+        
+        if (discountPercent > 0) {
+          priceSectionHtml = `
+            <div class="old-price-row">
+              <span class="old-price">${plan.oldPrice}</span>
+              <span class="discount-tag">SAVE ${discountPercent}%</span>
+            </div>
+            <div class="plan-price">${plan.price}</div>
+          `;
+        }
+
+        const featureList = (plan.features || "")
+          .split(/,|\n/)
+          .map(f => f.trim())
+          .filter(f => f.length > 0)
+          .map(f => `<li><span>✔</span> ${f}</li>`)
+          .join('');
+
+        return `
+          <div class="plan-card ${cardClass}">
+            ${badgeHtml}
+            <div class="plan-name">${plan.name}</div>
+            
+            <div class="price-container">
+              ${priceSectionHtml}
+            </div>
+            
+            <div class="plan-duration">${plan.duration}</div>
+            
+            <ul class="features-list">
+              ${featureList}
+            </ul>
+
+            <a href="${plan.link}" target="_blank" class="buy-btn ${btnClass}">
+              GET ACCESS
+            </a>
+          </div>
+        `;
+      }).join("");
+    }
+
+    (function(){const c=document.getElementById('retroNeonBg'),x=c.getContext('2d');let w,h;function r(){w=c.width=window.innerWidth;h=c.height=window.innerHeight;}window.addEventListener('resize',r);r();function d(){const g=x.createLinearGradient(0,0,w,h);g.addColorStop(0,'#050510');g.addColorStop(1,'#000');x.fillStyle=g;x.fillRect(0,0,w,h);x.strokeStyle='rgba(139, 61, 255, 0.2)';x.lineWidth=1;x.beginPath();for(let i=0;i<w;i+=40){x.moveTo(i,0);x.lineTo(i,h);}for(let i=0;i<h;i+=40){x.moveTo(0,i);x.lineTo(w,i);}x.stroke();}function l(){d();requestAnimationFrame(l);}l();})();
+  </script>
+</body>
+</html>
